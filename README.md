@@ -167,3 +167,46 @@ You can play Browser Battlegrounds directly in your web browser using GitHub Pag
 5. The game will open directly in your browser. 🎮
 
 > ⚠️ This is a single-player demo. Multiplayer is not currently available.
+# Browser Battlegrounds
+
+A fast-paced browser fighting game focused on combos, abilities and powerful combat.
+
+## ⚔️ BIG UPDATE
+
+A major update has arrived!
+
+* 🥊 Improved M1 combat and combos
+* 💥 New combat effects and shockwaves
+* 🧱 Ground cracks from powerful attacks
+* 🤸 Improved ragdoll physics
+* 💀 Improved defeat effects
+* ⚡ Awakening system
+* 🌀 Dash and ShiftLock combat
+* 🛡️ Blocking and sprinting
+* 👊 Multiple special abilities
+* 🔥 Garou playable character
+* ⚔️ Garou-specific abilities
+* 🎮 Character selection system
+
+## 🎮 Controls
+
+**WASD** — Move
+**SPACE** — Jump
+**SHIFT** — ShiftLock
+**CTRL** — Sprint
+**Q** — Dash
+**F** — Block
+**M1 / Left Click** — Attack
+**1–4** — Abilities
+**G** — Awakening
+
+## 🚀 Coming Soon
+
+* 🌐 Online PvP
+* 👥 More playable characters
+* 👊 More abilities
+* 🗺️ More arenas
+* 💥 More combat effects
+* ⚔️ More gameplay systems
+
+**More updates coming soon.**
