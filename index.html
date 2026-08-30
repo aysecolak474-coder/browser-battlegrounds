@@ -1,0 +1,2398 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Browser Battlegrounds</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    user-select:none;
+}
+
+html,body{
+    margin:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:#87ceeb;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+canvas{
+    display:block;
+}
+
+#top{
+    position:fixed;
+    top:15px;
+    left:18px;
+    z-index:20;
+    color:white;
+    text-shadow:2px 2px 5px black;
+}
+
+#gameTitle{
+    font-size:22px;
+    font-weight:900;
+}
+
+#status{
+    margin-top:4px;
+    font-size:13px;
+}
+
+#lock{
+    position:fixed;
+    top:18px;
+    right:18px;
+    color:white;
+    font-size:12px;
+    font-weight:bold;
+    text-shadow:2px 2px 4px black;
+    z-index:20;
+}
+
+#crosshair{
+    position:fixed;
+    left:50%;
+    top:50%;
+    width:5px;
+    height:5px;
+    margin:-2px;
+    border-radius:50%;
+    background:white;
+    box-shadow:0 0 5px black;
+    z-index:15;
+    pointer-events:none;
+}
+
+#damage{
+    position:fixed;
+    left:50%;
+    top:42%;
+    transform:translate(-50%,-50%);
+    color:white;
+    font-size:27px;
+    font-weight:bold;
+    text-shadow:2px 2px 5px black;
+    opacity:0;
+    pointer-events:none;
+    z-index:30;
+}
+
+#respawn{
+    position:fixed;
+    left:50%;
+    top:35%;
+    transform:translate(-50%,-50%);
+    color:white;
+    font-size:30px;
+    font-weight:bold;
+    text-shadow:3px 3px 7px black;
+    opacity:0;
+    z-index:40;
+}
+
+#healthBox{
+    position:fixed;
+    left:20px;
+    bottom:28px;
+    width:250px;
+    z-index:20;
+}
+
+#healthText{
+    color:white;
+    font-size:12px;
+    margin-bottom:4px;
+    text-shadow:2px 2px 3px black;
+}
+
+#healthOuter{
+    height:19px;
+    background:#171717;
+    border:2px solid white;
+}
+
+#healthInner{
+    width:100%;
+    height:100%;
+    background:#29d34f;
+    transition:width .08s;
+}
+
+#bottom{
+    position:fixed;
+    bottom:18px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:20;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+#awakenBox{
+    width:410px;
+    height:14px;
+    background:#151515;
+    border:2px solid white;
+    box-shadow:0 0 8px black;
+    margin-bottom:7px;
+    position:relative;
+}
+
+#awakenBar{
+    width:0%;
+    height:100%;
+    background:white;
+}
+
+#awakenText{
+    position:absolute;
+    top:-17px;
+    left:0;
+    right:0;
+    text-align:center;
+    color:white;
+    font-size:11px;
+    font-weight:bold;
+    text-shadow:2px 2px 3px black;
+}
+
+#skills{
+    display:flex;
+    gap:7px;
+}
+
+.skill{
+    width:83px;
+    height:83px;
+    border:2px solid rgba(255,255,255,.8);
+    background:rgba(15,15,15,.9);
+    border-radius:9px;
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 4px 12px #0008;
+}
+
+.skillKey{
+    position:absolute;
+    top:4px;
+    left:6px;
+    color:#aaa;
+    font-size:13px;
+    font-weight:bold;
+}
+
+.skillName{
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:7px;
+    text-align:center;
+    color:white;
+    font-size:10px;
+    font-weight:bold;
+}
+
+.cooldown{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(0,0,0,.74);
+    color:white;
+    font-size:22px;
+    font-weight:bold;
+    opacity:0;
+}
+
+#controls{
+    margin-top:8px;
+    color:#ddd;
+    font-size:11px;
+    text-shadow:2px 2px 3px black;
+}
+</style>
+</head>
+
+<body>
+
+<div id="top">
+    <div id="gameTitle">BROWSER BATTLEGROUNDS</div>
+    <div id="status">Bacon Fighter</div>
+</div>
+
+<div id="lock">SHIFTLOCK: OFF</div>
+
+<div id="crosshair"></div>
+
+<div id="damage">-10</div>
+
+<div id="respawn">DUMMY DEFEATED</div>
+
+<div id="healthBox">
+    <div id="healthText">100 / 100</div>
+    <div id="healthOuter">
+        <div id="healthInner"></div>
+    </div>
+</div>
+
+<div id="bottom">
+
+    <div id="awakenBox">
+        <div id="awakenText">AWAKENING</div>
+        <div id="awakenBar"></div>
+    </div>
+
+    <div id="skills">
+
+        <div class="skill">
+            <div class="skillKey">1</div>
+            <div class="skillName">NORMAL PUNCH</div>
+            <div class="cooldown" id="cd1">0</div>
+        </div>
+
+        <div class="skill">
+            <div class="skillKey">2</div>
+            <div class="skillName">BARRAGE</div>
+            <div class="cooldown" id="cd2">0</div>
+        </div>
+
+        <div class="skill">
+            <div class="skillKey">3</div>
+            <div class="skillName">UPPERCUT</div>
+            <div class="cooldown" id="cd3">0</div>
+        </div>
+
+        <div class="skill">
+            <div class="skillKey">4</div>
+            <div class="skillName">DOWNSLAM</div>
+            <div class="cooldown" id="cd4">0</div>
+        </div>
+
+    </div>
+
+    <div id="controls">
+        WASD • SPACE Jump • SHIFT ShiftLock • CTRL Sprint • Q Dash • F Block • M1 Attack • G Awakening
+    </div>
+
+</div>
+
+
+<script type="module">
+
+import * as THREE from
+"https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.js";
+
+
+// =====================================================
+// SAHNE
+// =====================================================
+
+const scene =
+    new THREE.Scene();
+
+scene.background =
+    new THREE.Color(0x87ceeb);
+
+
+// =====================================================
+// KAMERA
+// =====================================================
+
+const camera =
+    new THREE.PerspectiveCamera(
+        70,
+        innerWidth / innerHeight,
+        .1,
+        1000
+    );
+
+
+// =====================================================
+// RENDERER
+// =====================================================
+
+const renderer =
+    new THREE.WebGLRenderer({
+        antialias:true
+    });
+
+renderer.setSize(
+    innerWidth,
+    innerHeight
+);
+
+renderer.setPixelRatio(
+    Math.min(devicePixelRatio,2)
+);
+
+renderer.shadowMap.enabled=true;
+
+document.body.appendChild(
+    renderer.domElement
+);
+
+
+// =====================================================
+// IŞIK
+// =====================================================
+
+const sun =
+    new THREE.DirectionalLight(
+        0xffffff,
+        2.4
+    );
+
+sun.position.set(
+    20,
+    35,
+    15
+);
+
+sun.castShadow=true;
+
+scene.add(sun);
+
+scene.add(
+    new THREE.AmbientLight(
+        0xffffff,
+        .65
+    )
+);
+
+
+// =====================================================
+// BÜYÜK ARENA
+// =====================================================
+
+const ARENA_SIZE=200;
+
+const arena =
+    new THREE.Mesh(
+        new THREE.BoxGeometry(
+            ARENA_SIZE,
+            .4,
+            ARENA_SIZE
+        ),
+        new THREE.MeshStandardMaterial({
+            color:0x505050
+        })
+    );
+
+arena.position.y=-.2;
+
+arena.receiveShadow=true;
+
+scene.add(arena);
+
+
+// =====================================================
+// ARENA GRID
+// =====================================================
+
+for(
+    let i=-100;
+    i<=100;
+    i+=10
+){
+
+    const line =
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                .025,
+                .01,
+                ARENA_SIZE
+            ),
+            new THREE.MeshBasicMaterial({
+                color:0x696969
+            })
+        );
+
+    line.position.set(
+        i,
+        .02,
+        0
+    );
+
+    scene.add(line);
+
+
+    const line2 =
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                ARENA_SIZE,
+                .01,
+                .025
+            ),
+            new THREE.MeshBasicMaterial({
+                color:0x696969
+            })
+        );
+
+    line2.position.set(
+        0,
+        .021,
+        i
+    );
+
+    scene.add(line2);
+}
+
+
+// =====================================================
+// ARENA SINIRLARI
+// =====================================================
+
+function createWall(
+    x,
+    z,
+    sx,
+    sz
+){
+
+    const wall =
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                sx,
+                3,
+                sz
+            ),
+            new THREE.MeshStandardMaterial({
+                color:0x303030
+            })
+        );
+
+    wall.position.set(
+        x,
+        1.5,
+        z
+    );
+
+    wall.castShadow=true;
+
+    wall.receiveShadow=true;
+
+    scene.add(wall);
+}
+
+
+createWall(
+    100,
+    0,
+    1,
+    200
+);
+
+createWall(
+    -100,
+    0,
+    1,
+    200
+);
+
+createWall(
+    0,
+    100,
+    200,
+    1
+);
+
+createWall(
+    0,
+    -100,
+    200,
+    1
+);
+
+
+// =====================================================
+// KARAKTER
+// =====================================================
+
+function createCharacter(){
+
+    const character =
+        new THREE.Group();
+
+
+    const skin =
+        new THREE.MeshStandardMaterial({
+            color:0xffc49c
+        });
+
+    const shirt =
+        new THREE.MeshStandardMaterial({
+            color:0x2872d8
+        });
+
+    const pants =
+        new THREE.MeshStandardMaterial({
+            color:0x202020
+        });
+
+    const hair =
+        new THREE.MeshStandardMaterial({
+            color:0x7b421f
+        });
+
+
+    // GÖVDE
+
+    const torso =
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                1.25,
+                1.45,
+                .72
+            ),
+            shirt
+        );
+
+    torso.position.y=2;
+
+    character.add(torso);
+
+
+    // KAFA
+
+    const head =
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                1,
+                1,
+                1
+            ),
+            skin
+        );
+
+    head.position.y=3.25;
+
+    character.add(head);
+
+
+    // BACON SAÇ
+
+    for(
+        let i=0;
+        i<9;
+        i++
+    ){
+
+        const h =
+            new THREE.Mesh(
+                new THREE.BoxGeometry(
+                    .16,
+                    .55,
+                    .18
+                ),
+                hair
+            );
+
+        h.position.set(
+            -.64+i*.16,
+            3.84+
+            Math.sin(i)*.08,
+            0
+        );
+
+        h.rotation.z=
+            (i-4)*.15;
+
+        character.add(h);
+    }
+
+
+    // GÖZLER
+    // ÖN TARAF = -Z
+
+    const eyeMaterial =
+        new THREE.MeshStandardMaterial({
+            color:0x111111
+        });
+
+
+    const eye1 =
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                .12,
+                .12,
+                .05
+            ),
+            eyeMaterial
+        );
+
+    const eye2 =
+        eye1.clone();
+
+
+    eye1.position.set(
+        -.22,
+        3.3,
+        -.51
+    );
+
+    eye2.position.set(
+        .22,
+        3.3,
+        -.51
+    );
+
+
+    character.add(eye1);
+    character.add(eye2);
+
+
+    // KOLLAR
+
+    const leftArm =
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                .42,
+                1.5,
+                .45
+            ),
+            skin
+        );
+
+    const rightArm =
+        leftArm.clone();
+
+
+    leftArm.position.set(
+        -.84,
+        2,
+        0
+    );
+
+    rightArm.position.set(
+        .84,
+        2,
+        0
+    );
+
+
+    character.add(leftArm);
+    character.add(rightArm);
+
+
+    // BACAKLAR
+
+    const leftLeg =
+        new THREE.Mesh(
+            new THREE.BoxGeometry(
+                .48,
+                1.15,
+                .5
+            ),
+            pants
+        );
+
+    const rightLeg =
+        leftLeg.clone();
+
+
+    leftLeg.position.set(
+        -.32,
+        .55,
+        0
+    );
+
+    rightLeg.position.set(
+        .32,
+        .55,
+        0
+    );
+
+
+    character.add(leftLeg);
+    character.add(rightLeg);
+
+
+    character.userData.parts={
+        torso,
+        head,
+        leftArm,
+        rightArm,
+        leftLeg,
+        rightLeg
+    };
+
+
+    character.traverse(
+        object=>{
+            if(object.isMesh)
+                object.castShadow=true;
+        }
+    );
+
+
+    return character;
+}
+
+
+// =====================================================
+// PLAYER
+// =====================================================
+
+const player =
+    createCharacter();
+
+player.position.set(
+    0,
+    0,
+    15
+);
+
+scene.add(player);
+
+
+// =====================================================
+// DUMMY
+// =====================================================
+
+const dummy =
+    createCharacter();
+
+dummy.position.set(
+    0,
+    0,
+    -8
+);
+
+scene.add(dummy);
+
+
+// =====================================================
+// STATE
+// =====================================================
+
+let playerHealth=100;
+
+let dummyHealth=100;
+
+let velocityY=0;
+
+let grounded=true;
+
+let attacking=false;
+
+let blocking=false;
+
+let shiftLock=false;
+
+let sprinting=false;
+
+let walkTime=0;
+
+let combo=0;
+
+let lastM1=0;
+
+let dashReady=true;
+
+let cameraYaw=0;
+
+let cameraPitch=-.12;
+
+let cameraShake=0;
+
+let awakening=0;
+
+let awakened=false;
+
+let dummyRagdoll=0;
+
+let dummyHitTimer=0;
+
+
+// =====================================================
+// COOLDOWNS
+// =====================================================
+
+const cooldowns={
+    1:0,
+    2:0,
+    3:0,
+    4:0
+};
+
+const cooldownLength={
+    1:2,
+    2:5,
+    3:6,
+    4:5
+};
+
+
+// =====================================================
+// INPUT
+// =====================================================
+
+const keys={};
+
+
+window.addEventListener(
+    "keydown",
+    event=>{
+
+        keys[
+            event.key.toLowerCase()
+        ]=true;
+
+
+        // SHIFTLOCK
+
+        if(
+            event.key==="Shift" &&
+            !event.repeat
+        ){
+
+            shiftLock=!shiftLock;
+
+
+            document.getElementById(
+                "lock"
+            ).textContent=
+                "SHIFTLOCK: "+
+                (shiftLock
+                    ?"ON"
+                    :"OFF");
+
+
+            if(shiftLock){
+
+                renderer.domElement
+                    .requestPointerLock();
+
+            }else{
+
+                if(
+                    document.pointerLockElement
+                    ===renderer.domElement
+                ){
+
+                    document.exitPointerLock();
+                }
+            }
+        }
+
+
+        // JUMP
+
+        if(
+            event.code==="Space" &&
+            grounded &&
+            !attacking
+        ){
+
+            velocityY=.32;
+
+            grounded=false;
+        }
+
+
+        // DASH
+
+        if(
+            event.key.toLowerCase()==="q"
+        ){
+
+            dash();
+        }
+
+
+        // BLOCK
+
+        if(
+            event.key.toLowerCase()==="f"
+        ){
+
+            blocking=true;
+        }
+
+
+        // AWAKEN
+
+        if(
+            event.key.toLowerCase()==="g"
+        ){
+
+            awaken();
+        }
+
+
+        // SKILLS
+
+        if(event.key==="1")
+            skill1();
+
+        if(event.key==="2")
+            skill2();
+
+        if(event.key==="3")
+            skill3();
+
+        if(event.key==="4")
+            skill4();
+
+    }
+);
+
+
+window.addEventListener(
+    "keyup",
+    event=>{
+
+        keys[
+            event.key.toLowerCase()
+        ]=false;
+
+
+        if(
+            event.key.toLowerCase()==="f"
+        ){
+
+            blocking=false;
+        }
+    }
+);
+
+
+// =====================================================
+// MOUSE KAMERA
+// =====================================================
+
+window.addEventListener(
+    "mousemove",
+    event=>{
+
+        if(!shiftLock)
+            return;
+
+
+        cameraYaw +=
+            event.movementX*.003;
+
+
+        cameraPitch +=
+            event.movementY*.003;
+
+
+        cameraPitch=
+            THREE.MathUtils.clamp(
+                cameraPitch,
+                -1,
+                .75
+            );
+    }
+);
+
+
+// =====================================================
+// M1
+// =====================================================
+
+window.addEventListener(
+    "mousedown",
+    event=>{
+
+        if(
+            event.button===0
+        ){
+
+            m1();
+        }
+    }
+);
+
+
+// =====================================================
+// MOVEMENT
+// =====================================================
+
+function movement(){
+
+    // CTRL = KOŞMA
+
+    sprinting=
+        !!keys["control"];
+
+
+    const speed=
+        sprinting
+        ? .21
+        : .13;
+
+
+    // KAMERA BAKIŞ YÖNÜ
+
+    const forward=
+        new THREE.Vector3(
+            -Math.sin(cameraYaw),
+            0,
+            -Math.cos(cameraYaw)
+        );
+
+
+    const right=
+        new THREE.Vector3(
+            Math.cos(cameraYaw),
+            0,
+            -Math.sin(cameraYaw)
+        );
+
+
+    const move=
+        new THREE.Vector3();
+
+
+    if(keys["w"])
+        move.add(forward);
+
+    if(keys["s"])
+        move.sub(forward);
+
+    if(keys["d"])
+        move.add(right);
+
+    if(keys["a"])
+        move.sub(right);
+
+
+    const moving=
+        move.length()>0;
+
+
+    // HAREKET
+
+    if(moving){
+
+        move.normalize();
+
+        move.multiplyScalar(
+            speed
+        );
+
+        player.position.add(
+            move
+        );
+
+
+        // KARAKTERİN YÜZÜ
+        // HAREKET ETTİĞİ YÖNE BAKAR
+
+        if(shiftLock){
+
+            player.rotation.y=
+                cameraYaw;
+
+        }else{
+
+            player.rotation.y=
+                Math.atan2(
+                    -move.x,
+                    -move.z
+                );
+        }
+    }
+
+
+    // YÜRÜME
+
+    if(
+        moving &&
+        grounded &&
+        !attacking
+    ){
+
+        walkTime +=
+            sprinting
+            ? .30
+            : .19;
+
+
+        const p=
+            player.userData.parts;
+
+
+        const amount=
+            sprinting
+            ? .75
+            : .45;
+
+
+        p.leftArm.rotation.x=
+            Math.sin(
+                walkTime
+            )*amount;
+
+
+        p.rightArm.rotation.x=
+            -Math.sin(
+                walkTime
+            )*amount;
+
+
+        p.leftLeg.rotation.x=
+            -Math.sin(
+                walkTime
+            )*(sprinting?.6:.4);
+
+
+        p.rightLeg.rotation.x=
+            Math.sin(
+                walkTime
+            )*(sprinting?.6:.4);
+
+
+        player.position.y=
+            Math.abs(
+                Math.sin(
+                    walkTime*2
+                )
+            )*
+            (sprinting?.06:.035);
+
+    }
+    else if(!attacking){
+
+        const p=
+            player.userData.parts;
+
+
+        p.leftArm.rotation.x*=.8;
+
+        p.rightArm.rotation.x*=.8;
+
+        p.leftLeg.rotation.x*=.8;
+
+        p.rightLeg.rotation.x*=.8;
+    }
+
+
+    // GRAVITY
+
+    velocityY-=.014;
+
+    player.position.y+=
+        velocityY;
+
+
+    if(
+        player.position.y<=0
+    ){
+
+        player.position.y=0;
+
+        velocityY=0;
+
+        grounded=true;
+    }
+
+
+    // ARENA SINIRI
+
+    player.position.x=
+        THREE.MathUtils.clamp(
+            player.position.x,
+            -98,
+            98
+        );
+
+    player.position.z=
+        THREE.MathUtils.clamp(
+            player.position.z,
+            -98,
+            98
+        );
+}
+
+
+// =====================================================
+// DUMMY HIT
+// =====================================================
+
+function hitDummy(
+    damage,
+    knockback
+){
+
+    if(
+        player.position.distanceTo(
+            dummy.position
+        )>3.5
+    )
+        return;
+
+
+    dummyHealth-=damage;
+
+
+    dummyHitTimer=16;
+
+
+    gainAwakening(
+        damage*.7
+    );
+
+
+    showDamage(
+        damage
+    );
+
+
+    // GERİ İTME
+
+    const direction=
+        new THREE.Vector3()
+        .subVectors(
+            dummy.position,
+            player.position
+        );
+
+
+    direction.y=0;
+
+
+    if(
+        direction.length()===0
+    ){
+
+        direction.set(
+            0,
+            0,
+            -1
+        );
+    }
+
+
+    direction.normalize();
+
+
+    dummy.userData.velocity=
+        direction.multiplyScalar(
+            knockback
+        );
+
+
+    if(
+        dummyHealth<=0
+    ){
+
+        dummyHealth=100;
+
+
+        showRespawn();
+
+
+        dummy.position.set(
+            0,
+            0,
+            -8
+        );
+
+
+        dummy.userData.velocity.set(
+            0,
+            0,
+            0
+        );
+    }
+}
+
+
+// =====================================================
+// M1 COMBO
+// =====================================================
+
+function m1(){
+
+    if(
+        attacking ||
+        blocking
+    )
+        return;
+
+
+    const now=
+        performance.now();
+
+
+    if(
+        now-lastM1>900
+    ){
+
+        combo=0;
+    }
+
+
+    combo++;
+
+
+    if(combo>4)
+        combo=1;
+
+
+    lastM1=now;
+
+    attacking=true;
+
+
+    const p=
+        player.userData.parts;
+
+
+    const arm=
+        combo%2
+        ?p.rightArm
+        :p.leftArm;
+
+
+    arm.rotation.x=-1.7;
+
+    arm.position.z=-.45;
+
+
+    hitDummy(
+        combo===4
+        ?15
+        :7,
+        combo===4
+        ?3
+        :.65
+    );
+
+
+    if(
+        combo===4
+    ){
+
+        ragdollDummy(
+            700
+        );
+
+
+        createShockwave(
+            dummy.position,
+            1.5
+        );
+    }
+
+
+    gainAwakening(
+        combo===4
+        ?12
+        :4
+    );
+
+
+    setTimeout(
+        ()=>{
+
+            arm.rotation.x=0;
+
+            arm.position.z=0;
+
+        },
+        120
+    );
+
+
+    setTimeout(
+        ()=>{
+
+            attacking=false;
+
+        },
+        210
+    );
+}
+
+
+// =====================================================
+// SKILL READY
+// =====================================================
+
+function skillReady(n){
+
+    return(
+        cooldowns[n]<=0 &&
+        !attacking &&
+        !blocking
+    );
+}
+
+
+// =====================================================
+// SKILL 1
+// =====================================================
+
+function skill1(){
+
+    if(
+        !skillReady(1)
+    )
+        return;
+
+
+    cooldowns[1]=
+        cooldownLength[1];
+
+
+    attacking=true;
+
+
+    const arm=
+        player.userData.parts
+        .rightArm;
+
+
+    arm.rotation.x=-2.3;
+
+    arm.position.z=-.7;
+
+
+    setTimeout(
+        ()=>{
+
+            hitDummy(
+                awakened
+                ?25
+                :18,
+                2
+            );
+
+        },
+        130
+    );
+
+
+    setTimeout(
+        ()=>{
+
+            arm.rotation.x=0;
+
+            arm.position.z=0;
+
+            attacking=false;
+
+        },
+        400
+    );
+}
+
+
+// =====================================================
+// SKILL 2
+// =====================================================
+
+function skill2(){
+
+    if(
+        !skillReady(2)
+    )
+        return;
+
+
+    cooldowns[2]=
+        cooldownLength[2];
+
+
+    attacking=true;
+
+
+    const arm=
+        player.userData.parts
+        .rightArm;
+
+
+    for(
+        let i=0;
+        i<10;
+        i++
+    ){
+
+        setTimeout(
+            ()=>{
+
+                arm.rotation.x=
+                    i%2
+                    ?1.4
+                    :-1.4;
+
+
+                hitDummy(
+                    awakened
+                    ?5
+                    :3,
+                    .18
+                );
+
+            },
+            i*85
+        );
+    }
+
+
+    setTimeout(
+        ()=>{
+
+            arm.rotation.x=0;
+
+            attacking=false;
+
+        },
+        1000
+    );
+}
+
+
+// =====================================================
+// SKILL 3 UPPERCUT
+// =====================================================
+
+function skill3(){
+
+    if(
+        !skillReady(3)
+    )
+        return;
+
+
+    cooldowns[3]=
+        cooldownLength[3];
+
+
+    attacking=true;
+
+
+    const arm=
+        player.userData.parts
+        .rightArm;
+
+
+    arm.rotation.x=-2.7;
+
+
+    setTimeout(
+        ()=>{
+
+            hitDummy(
+                awakened
+                ?28
+                :20,
+                3
+            );
+
+
+            if(
+                player.position.distanceTo(
+                    dummy.position
+                )<3.5
+            ){
+
+                dummy.position.y+=2.5;
+
+                dummy.userData.velocity.y=
+                    .25;
+
+                dummyRagdoll=700;
+            }
+
+        },
+        150
+    );
+
+
+    setTimeout(
+        ()=>{
+
+            arm.rotation.x=0;
+
+            attacking=false;
+
+        },
+        500
+    );
+}
+
+
+// =====================================================
+// SKILL 4 DOWNSLAM
+// =====================================================
+
+function skill4(){
+
+    if(
+        !skillReady(4) ||
+        grounded
+    )
+        return;
+
+
+    cooldowns[4]=
+        cooldownLength[4];
+
+
+    attacking=true;
+
+
+    velocityY=-.5;
+
+
+    setTimeout(
+        ()=>{
+
+            if(
+                player.position.y<=.3
+            ){
+
+                hitDummy(
+                    awakened
+                    ?30
+                    :22,
+                    2.5
+                );
+
+
+                createShockwave(
+                    player.position,
+                    2
+                );
+
+
+                ragdollDummy(
+                    800
+                );
+            }
+
+        },
+        500
+    );
+
+
+    setTimeout(
+        ()=>{
+
+            attacking=false;
+
+        },
+        750
+    );
+}
+
+
+// =====================================================
+// DASH
+// =====================================================
+
+function dash(){
+
+    if(
+        !dashReady
+    )
+        return;
+
+
+    dashReady=false;
+
+
+    const dir=
+        new THREE.Vector3(
+            -Math.sin(cameraYaw),
+            0,
+            -Math.cos(cameraYaw)
+        );
+
+
+    if(keys["s"])
+        dir.multiplyScalar(-1);
+
+
+    if(keys["a"]){
+
+        dir.set(
+            -Math.cos(cameraYaw),
+            0,
+            Math.sin(cameraYaw)
+        );
+    }
+
+
+    if(keys["d"]){
+
+        dir.set(
+            Math.cos(cameraYaw),
+            0,
+            -Math.sin(cameraYaw)
+        );
+    }
+
+
+    player.position.add(
+        dir.multiplyScalar(
+            sprinting
+            ?5
+            :4
+        )
+    );
+
+
+    createDashEffect(
+        dir
+    );
+
+
+    cameraShake=.15;
+
+
+    setTimeout(
+        ()=>{
+            dashReady=true;
+        },
+        650
+    );
+}
+
+
+// =====================================================
+// DASH EFFECT
+// =====================================================
+
+function createDashEffect(
+    direction
+){
+
+    for(
+        let i=0;
+        i<6;
+        i++
+    ){
+
+        const ghost=
+            player.clone();
+
+
+        ghost.position.copy(
+            player.position
+        );
+
+
+        ghost.position.sub(
+            direction.clone()
+            .multiplyScalar(
+                i*.45
+            )
+        );
+
+
+        ghost.scale.setScalar(
+            1-i*.07
+        );
+
+
+        ghost.traverse(
+            object=>{
+
+                if(
+                    object.isMesh
+                ){
+
+                    object.material=
+                        object.material.clone();
+
+                    object.material.transparent=true;
+
+                    object.material.opacity=
+                        .30-i*.04;
+                }
+            }
+        );
+
+
+        scene.add(ghost);
+
+
+        setTimeout(
+            ()=>{
+                scene.remove(
+                    ghost
+                );
+            },
+            180+i*25
+        );
+    }
+}
+
+
+// =====================================================
+// RAGDOLL
+// =====================================================
+
+function ragdollDummy(
+    ms
+){
+
+    dummyRagdoll=ms;
+
+
+    dummy.userData.velocity.y=
+        .18;
+
+
+    const p=
+        dummy.userData.parts;
+
+
+    p.torso.rotation.z=.5;
+
+    p.head.rotation.z=-.35;
+
+    p.leftArm.rotation.z=-1;
+
+    p.rightArm.rotation.z=1;
+
+    p.leftLeg.rotation.z=-.5;
+
+    p.rightLeg.rotation.z=.5;
+}
+
+
+// =====================================================
+// DUMMY UPDATE
+// =====================================================
+
+function updateDummy(){
+
+    if(
+        !dummy.userData.velocity
+    ){
+
+        dummy.userData.velocity=
+            new THREE.Vector3();
+    }
+
+
+    dummy.position.add(
+        dummy.userData.velocity
+    );
+
+
+    dummy.userData.velocity
+        .multiplyScalar(.91);
+
+
+    if(
+        dummy.position.y>0
+    ){
+
+        dummy.userData.velocity.y
+            -=.014;
+    }
+
+
+    if(
+        dummy.position.y<0
+    ){
+
+        dummy.position.y=0;
+
+        dummy.userData.velocity.y=0;
+    }
+
+
+    const p=
+        dummy.userData.parts;
+
+
+    if(
+        dummyHitTimer>0
+    ){
+
+        dummyHitTimer--;
+
+        p.torso.rotation.x=-.18;
+
+        p.head.rotation.x=-.18;
+
+    }else if(
+        dummyRagdoll<=0
+    ){
+
+        p.torso.rotation.x*=.8;
+
+        p.head.rotation.x*=.8;
+    }
+
+
+    if(
+        dummyRagdoll>0
+    ){
+
+        dummyRagdoll-=16;
+
+    }else{
+
+        dummy.rotation.z*=.82;
+
+        p.leftArm.rotation.z*=.82;
+
+        p.rightArm.rotation.z*=.82;
+
+        p.leftLeg.rotation.z*=.82;
+
+        p.rightLeg.rotation.z*=.82;
+    }
+}
+
+
+// =====================================================
+// BLOCK
+// =====================================================
+
+function updateBlock(){
+
+    if(
+        !blocking
+    )
+        return;
+
+
+    const p=
+        player.userData.parts;
+
+
+    p.leftArm.rotation.x=-.8;
+
+    p.rightArm.rotation.x=-.8;
+}
+
+
+// =====================================================
+// SHOCKWAVE
+// =====================================================
+
+function createShockwave(
+    position,
+    size
+){
+
+    const ring=
+        new THREE.Mesh(
+            new THREE.RingGeometry(
+                .2,
+                .8,
+                40
+            ),
+            new THREE.MeshBasicMaterial({
+                color:0xffffff,
+                transparent:true,
+                opacity:1,
+                side:THREE.DoubleSide
+            })
+        );
+
+
+    ring.position.copy(
+        position
+    );
+
+    ring.position.y=.04;
+
+    ring.rotation.x=
+        -Math.PI/2;
+
+
+    scene.add(ring);
+
+
+    let scale=size;
+
+
+    const timer=
+        setInterval(
+            ()=>{
+
+                scale+=.22;
+
+                ring.scale.set(
+                    scale,
+                    scale,
+                    scale
+                );
+
+
+                ring.material.opacity-=.07;
+
+
+                if(
+                    ring.material.opacity<=0
+                ){
+
+                    clearInterval(
+                        timer
+                    );
+
+                    scene.remove(
+                        ring
+                    );
+                }
+
+            },
+            30
+        );
+}
+
+
+// =====================================================
+// AWAKENING
+// =====================================================
+
+function gainAwakening(
+    amount
+){
+
+    if(
+        awakened
+    )
+        return;
+
+
+    awakening=
+        Math.min(
+            100,
+            awakening+amount
+        );
+}
+
+
+function awaken(){
+
+    if(
+        awakening<100 ||
+        awakened
+    )
+        return;
+
+
+    awakened=true;
+
+
+    document.getElementById(
+        "status"
+    ).textContent=
+        "AWAKENED BACON";
+
+
+    player.scale.set(
+        1.08,
+        1.08,
+        1.08
+    );
+
+
+    createShockwave(
+        player.position,
+        3
+    );
+
+
+    cameraShake=.4;
+
+
+    setTimeout(
+        ()=>{
+
+            awakened=false;
+
+            awakening=0;
+
+
+            player.scale.set(
+                1,
+                1,
+                1
+            );
+
+
+            document.getElementById(
+                "status"
+            ).textContent=
+                "Bacon Fighter";
+
+        },
+        15000
+    );
+}
+
+
+// =====================================================
+// DAMAGE
+// =====================================================
+
+function showDamage(
+    amount
+){
+
+    const element=
+        document.getElementById(
+            "damage"
+        );
+
+
+    element.textContent=
+        "-"+Math.round(amount);
+
+
+    element.style.opacity=1;
+
+
+    setTimeout(
+        ()=>{
+            element.style.opacity=0;
+        },
+        180
+    );
+}
+
+
+// =====================================================
+// RESPAWN
+// =====================================================
+
+function showRespawn(){
+
+    const element=
+        document.getElementById(
+            "respawn"
+        );
+
+
+    element.style.opacity=1;
+
+
+    setTimeout(
+        ()=>{
+            element.style.opacity=0;
+        },
+        600
+    );
+}
+
+
+// =====================================================
+// COOLDOWNS
+// =====================================================
+
+let lastTime=
+    performance.now();
+
+
+function updateCooldowns(
+    dt
+){
+
+    for(
+        const n of [1,2,3,4]
+    ){
+
+        if(
+            cooldowns[n]>0
+        ){
+
+            cooldowns[n]-=dt;
+
+
+            if(
+                cooldowns[n]<0
+            )
+                cooldowns[n]=0;
+        }
+
+
+        const element=
+            document.getElementById(
+                "cd"+n
+            );
+
+
+        if(
+            cooldowns[n]>0
+        ){
+
+            element.style.opacity=1;
+
+            element.textContent=
+                cooldowns[n]
+                .toFixed(1);
+
+        }else{
+
+            element.style.opacity=0;
+        }
+    }
+}
+
+
+// =====================================================
+// UI
+// =====================================================
+
+function updateUI(){
+
+    document.getElementById(
+        "healthInner"
+    ).style.width=
+        playerHealth+"%";
+
+
+    document.getElementById(
+        "healthText"
+    ).textContent=
+        Math.round(
+            playerHealth
+        )+
+        " / 100";
+
+
+    document.getElementById(
+        "awakenBar"
+    ).style.width=
+        awakening+"%";
+}
+
+
+// =====================================================
+// KAMERA
+// =====================================================
+
+function updateCamera(){
+
+    const distance=7;
+
+
+    const horizontal=
+        Math.cos(cameraPitch)
+        *distance;
+
+
+    camera.position.x=
+        player.position.x+
+        Math.sin(cameraYaw)
+        *horizontal;
+
+
+    camera.position.z=
+        player.position.z+
+        Math.cos(cameraYaw)
+        *horizontal;
+
+
+    camera.position.y=
+        player.position.y+
+        3+
+        Math.sin(cameraPitch)
+        *4;
+
+
+    camera.lookAt(
+        player.position.x,
+        player.position.y+1.8,
+        player.position.z
+    );
+
+
+    if(
+        cameraShake>0
+    ){
+
+        camera.position.x+=
+            (Math.random()-.5)
+            *cameraShake;
+
+        camera.position.y+=
+            (Math.random()-.5)
+            *cameraShake;
+
+        cameraShake*=.88;
+    }
+}
+
+
+// =====================================================
+// GAME LOOP
+// =====================================================
+
+function animate(){
+
+    requestAnimationFrame(
+        animate
+    );
+
+
+    const now=
+        performance.now();
+
+
+    const dt=
+        (now-lastTime)/1000;
+
+
+    lastTime=now;
+
+
+    movement();
+
+    updateBlock();
+
+    updateDummy();
+
+    updateCooldowns(dt);
+
+    updateUI();
+
+    updateCamera();
+
+
+    renderer.render(
+        scene,
+        camera
+    );
+}
+
+
+animate();
+
+
+// =====================================================
+// RESIZE
+// =====================================================
+
+window.addEventListener(
+    "resize",
+    ()=>{
+
+        camera.aspect=
+            innerWidth/innerHeight;
+
+
+        camera.updateProjectionMatrix();
+
+
+        renderer.setSize(
+            innerWidth,
+            innerHeight
+        );
+    }
+);
+
+</script>
+
+</body>
+</html>
