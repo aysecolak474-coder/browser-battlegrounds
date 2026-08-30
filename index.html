@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Browser Battlegrounds</title>
+<title>Browser Battlegrounds — Titanic Update</title>
 
 <style>
 *{
@@ -22,6 +22,53 @@ html,body{
 
 canvas{
     display:block;
+}
+
+#menu{
+    position:fixed;
+    inset:0;
+    z-index:100;
+    background:rgba(5,5,8,.92);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    color:white;
+}
+
+#menu h1{
+    margin:0 0 8px;
+    font-size:42px;
+    text-shadow:0 4px 15px black;
+}
+
+#menu p{
+    margin:0 0 25px;
+    color:#bbb;
+}
+
+.characters{
+    display:flex;
+    gap:15px;
+}
+
+.characterButton{
+    width:180px;
+    height:120px;
+    border:2px solid #777;
+    background:#171717;
+    color:white;
+    cursor:pointer;
+    font-size:18px;
+    font-weight:bold;
+    border-radius:10px;
+    transition:.15s;
+}
+
+.characterButton:hover{
+    transform:translateY(-5px);
+    border-color:white;
+    background:#252525;
 }
 
 #top{
@@ -222,6 +269,25 @@ canvas{
 
 <body>
 
+<div id="menu">
+    <h1>BROWSER BATTLEGROUNDS</h1>
+    <p>TITANIC UPDATE</p>
+
+    <div class="characters">
+
+        <button class="characterButton" onclick="selectCharacter('Bacon')">
+            BACON<br>
+            <small>Fighter</small>
+        </button>
+
+        <button class="characterButton" onclick="selectCharacter('Garou')">
+            GAROU<br>
+            <small>Hero Hunter</small>
+        </button>
+
+    </div>
+</div>
+
 <div id="top">
     <div id="gameTitle">BROWSER BATTLEGROUNDS</div>
     <div id="status">Bacon Fighter</div>
@@ -237,6 +303,7 @@ canvas{
 
 <div id="healthBox">
     <div id="healthText">100 / 100</div>
+
     <div id="healthOuter">
         <div id="healthInner"></div>
     </div>
@@ -253,25 +320,33 @@ canvas{
 
         <div class="skill">
             <div class="skillKey">1</div>
-            <div class="skillName">NORMAL PUNCH</div>
+            <div class="skillName" id="skillName1">
+                NORMAL PUNCH
+            </div>
             <div class="cooldown" id="cd1">0</div>
         </div>
 
         <div class="skill">
             <div class="skillKey">2</div>
-            <div class="skillName">BARRAGE</div>
+            <div class="skillName" id="skillName2">
+                BARRAGE
+            </div>
             <div class="cooldown" id="cd2">0</div>
         </div>
 
         <div class="skill">
             <div class="skillKey">3</div>
-            <div class="skillName">UPPERCUT</div>
+            <div class="skillName" id="skillName3">
+                UPPERCUT
+            </div>
             <div class="cooldown" id="cd3">0</div>
         </div>
 
         <div class="skill">
             <div class="skillKey">4</div>
-            <div class="skillName">DOWNSLAM</div>
+            <div class="skillName" id="skillName4">
+                DOWNSLAM
+            </div>
             <div class="cooldown" id="cd4">0</div>
         </div>
 
@@ -283,7 +358,6 @@ canvas{
 
 </div>
 
-
 <script type="module">
 
 import * as THREE from
@@ -291,37 +365,67 @@ import * as THREE from
 
 
 // =====================================================
-// SAHNE
+// GLOBAL CHARACTER SELECTION
 // =====================================================
 
-const scene =
-    new THREE.Scene();
+let selectedCharacter="Bacon";
 
-scene.background =
-    new THREE.Color(0x87ceeb);
+window.selectCharacter=function(name){
+
+    selectedCharacter=name;
+
+    document.getElementById("menu").style.display="none";
+
+    document.getElementById("status").textContent =
+        name==="Garou"
+        ? "Garou — Hero Hunter"
+        : "Bacon Fighter";
+
+    if(name==="Garou"){
+
+        document.getElementById("skillName1").textContent=
+            "HUNTER PUNCH";
+
+        document.getElementById("skillName2").textContent=
+            "WATER STREAM";
+
+        document.getElementById("skillName3").textContent=
+            "WHIRLWIND";
+
+        document.getElementById("skillName4").textContent=
+            "RISING FIST";
+    }
+};
 
 
 // =====================================================
-// KAMERA
+// SCENE
 // =====================================================
 
-const camera =
-    new THREE.PerspectiveCamera(
-        70,
-        innerWidth / innerHeight,
-        .1,
-        1000
-    );
+const scene=new THREE.Scene();
+
+scene.background=new THREE.Color(0x87ceeb);
+
+
+// =====================================================
+// CAMERA
+// =====================================================
+
+const camera=new THREE.PerspectiveCamera(
+    70,
+    innerWidth/innerHeight,
+    .1,
+    1000
+);
 
 
 // =====================================================
 // RENDERER
 // =====================================================
 
-const renderer =
-    new THREE.WebGLRenderer({
-        antialias:true
-    });
+const renderer=new THREE.WebGLRenderer({
+    antialias:true
+});
 
 renderer.setSize(
     innerWidth,
@@ -334,20 +438,17 @@ renderer.setPixelRatio(
 
 renderer.shadowMap.enabled=true;
 
-document.body.appendChild(
-    renderer.domElement
+document.body.appendChild(renderer.domElement);
+
+
+// =====================================================
+// LIGHT
+// =====================================================
+
+const sun=new THREE.DirectionalLight(
+    0xffffff,
+    2.4
 );
-
-
-// =====================================================
-// IŞIK
-// =====================================================
-
-const sun =
-    new THREE.DirectionalLight(
-        0xffffff,
-        2.4
-    );
 
 sun.position.set(
     20,
@@ -368,22 +469,21 @@ scene.add(
 
 
 // =====================================================
-// BÜYÜK ARENA
+// ARENA
 // =====================================================
 
 const ARENA_SIZE=200;
 
-const arena =
-    new THREE.Mesh(
-        new THREE.BoxGeometry(
-            ARENA_SIZE,
-            .4,
-            ARENA_SIZE
-        ),
-        new THREE.MeshStandardMaterial({
-            color:0x505050
-        })
-    );
+const arena=new THREE.Mesh(
+    new THREE.BoxGeometry(
+        ARENA_SIZE,
+        .4,
+        ARENA_SIZE
+    ),
+    new THREE.MeshStandardMaterial({
+        color:0x505050
+    })
+);
 
 arena.position.y=-.2;
 
@@ -393,80 +493,60 @@ scene.add(arena);
 
 
 // =====================================================
-// ARENA GRID
+// GRID
 // =====================================================
 
-for(
-    let i=-100;
-    i<=100;
-    i+=10
-){
+for(let i=-100;i<=100;i+=10){
 
-    const line =
-        new THREE.Mesh(
-            new THREE.BoxGeometry(
-                .025,
-                .01,
-                ARENA_SIZE
-            ),
-            new THREE.MeshBasicMaterial({
-                color:0x696969
-            })
-        );
-
-    line.position.set(
-        i,
-        .02,
-        0
+    const line=new THREE.Mesh(
+        new THREE.BoxGeometry(
+            .025,
+            .01,
+            ARENA_SIZE
+        ),
+        new THREE.MeshBasicMaterial({
+            color:0x696969
+        })
     );
+
+    line.position.set(i,.02,0);
 
     scene.add(line);
 
 
-    const line2 =
-        new THREE.Mesh(
-            new THREE.BoxGeometry(
-                ARENA_SIZE,
-                .01,
-                .025
-            ),
-            new THREE.MeshBasicMaterial({
-                color:0x696969
-            })
-        );
-
-    line2.position.set(
-        0,
-        .021,
-        i
+    const line2=new THREE.Mesh(
+        new THREE.BoxGeometry(
+            ARENA_SIZE,
+            .01,
+            .025
+        ),
+        new THREE.MeshBasicMaterial({
+            color:0x696969
+        })
     );
+
+    line2.position.set(0,.021,i);
 
     scene.add(line2);
 }
 
 
 // =====================================================
-// ARENA SINIRLARI
+// WALLS
 // =====================================================
 
-function createWall(
-    x,
-    z,
-    sx,
-    sz
-){
+function createWall(x,z,sx,sz){
 
-    const wall =
-        new THREE.Mesh(
-            new THREE.BoxGeometry(
-                sx,
-                3,
-                sz
-            ),
-            new THREE.MeshStandardMaterial({
-                color:0x303030
-            })
-        );
+    const wall=new THREE.Mesh(
+        new THREE.BoxGeometry(
+            sx,
+            3,
+            sz
+        ),
+        new THREE.MeshStandardMaterial({
+            color:0x303030
+        })
+    );
 
     wall.position.set(
         x,
@@ -475,161 +555,129 @@ function createWall(
     );
 
     wall.castShadow=true;
-
     wall.receiveShadow=true;
 
     scene.add(wall);
 }
 
-
-createWall(
-    100,
-    0,
-    1,
-    200
-);
-
-createWall(
-    -100,
-    0,
-    1,
-    200
-);
-
-createWall(
-    0,
-    100,
-    200,
-    1
-);
-
-createWall(
-    0,
-    -100,
-    200,
-    1
-);
+createWall(100,0,1,200);
+createWall(-100,0,1,200);
+createWall(0,100,200,1);
+createWall(0,-100,200,1);
 
 
 // =====================================================
-// KARAKTER
+// CHARACTER CREATOR
 // =====================================================
 
-function createCharacter(){
+function createCharacter(type="Bacon"){
 
-    const character =
-        new THREE.Group();
+    const character=new THREE.Group();
 
+    let skinColor=0xffc49c;
+    let shirtColor=0x2872d8;
+    let pantsColor=0x202020;
+    let hairColor=0x7b421f;
 
-    const skin =
-        new THREE.MeshStandardMaterial({
-            color:0xffc49c
-        });
+    if(type==="Garou"){
 
-    const shirt =
-        new THREE.MeshStandardMaterial({
-            color:0x2872d8
-        });
-
-    const pants =
-        new THREE.MeshStandardMaterial({
-            color:0x202020
-        });
-
-    const hair =
-        new THREE.MeshStandardMaterial({
-            color:0x7b421f
-        });
+        skinColor=0xe0a47d;
+        shirtColor=0xeeeeee;
+        pantsColor=0x252525;
+        hairColor=0x101010;
+    }
 
 
-    // GÖVDE
+    const skin=new THREE.MeshStandardMaterial({
+        color:skinColor
+    });
 
-    const torso =
-        new THREE.Mesh(
-            new THREE.BoxGeometry(
-                1.25,
-                1.45,
-                .72
-            ),
-            shirt
-        );
+    const shirt=new THREE.MeshStandardMaterial({
+        color:shirtColor
+    });
+
+    const pants=new THREE.MeshStandardMaterial({
+        color:pantsColor
+    });
+
+    const hair=new THREE.MeshStandardMaterial({
+        color:hairColor
+    });
+
+
+    // BODY
+
+    const torso=new THREE.Mesh(
+        new THREE.BoxGeometry(
+            1.25,
+            1.45,
+            .72
+        ),
+        shirt
+    );
 
     torso.position.y=2;
 
     character.add(torso);
 
 
-    // KAFA
+    // HEAD
 
-    const head =
-        new THREE.Mesh(
-            new THREE.BoxGeometry(
-                1,
-                1,
-                1
-            ),
-            skin
-        );
+    const head=new THREE.Mesh(
+        new THREE.BoxGeometry(
+            1,
+            1,
+            1
+        ),
+        skin
+    );
 
     head.position.y=3.25;
 
     character.add(head);
 
 
-    // BACON SAÇ
+    // HAIR
 
-    for(
-        let i=0;
-        i<9;
-        i++
-    ){
+    for(let i=0;i<9;i++){
 
-        const h =
-            new THREE.Mesh(
-                new THREE.BoxGeometry(
-                    .16,
-                    .55,
-                    .18
-                ),
-                hair
-            );
+        const h=new THREE.Mesh(
+            new THREE.BoxGeometry(
+                .16,
+                .55,
+                .18
+            ),
+            hair
+        );
 
         h.position.set(
             -.64+i*.16,
-            3.84+
-            Math.sin(i)*.08,
+            3.84+Math.sin(i)*.08,
             0
         );
 
-        h.rotation.z=
-            (i-4)*.15;
+        h.rotation.z=(i-4)*.15;
 
         character.add(h);
     }
 
 
-    // GÖZLER
-    // ÖN TARAF = -Z
+    // EYES
 
-    const eyeMaterial =
-        new THREE.MeshStandardMaterial({
-            color:0x111111
-        });
+    const eyeMaterial=new THREE.MeshStandardMaterial({
+        color:0x111111
+    });
 
+    const eye1=new THREE.Mesh(
+        new THREE.BoxGeometry(
+            .12,
+            .12,
+            .05
+        ),
+        eyeMaterial
+    );
 
-    const eye1 =
-        new THREE.Mesh(
-            new THREE.BoxGeometry(
-                .12,
-                .12,
-                .05
-            ),
-            eyeMaterial
-        );
-
-    const eye2 =
-        eye1.clone();
-
+    const eye2=eye1.clone();
 
     eye1.position.set(
         -.22,
@@ -643,26 +691,22 @@ function createCharacter(){
         -.51
     );
 
-
     character.add(eye1);
     character.add(eye2);
 
 
-    // KOLLAR
+    // ARMS
 
-    const leftArm =
-        new THREE.Mesh(
-            new THREE.BoxGeometry(
-                .42,
-                1.5,
-                .45
-            ),
-            skin
-        );
+    const leftArm=new THREE.Mesh(
+        new THREE.BoxGeometry(
+            .42,
+            1.5,
+            .45
+        ),
+        skin
+    );
 
-    const rightArm =
-        leftArm.clone();
-
+    const rightArm=leftArm.clone();
 
     leftArm.position.set(
         -.84,
@@ -676,26 +720,22 @@ function createCharacter(){
         0
     );
 
-
     character.add(leftArm);
     character.add(rightArm);
 
 
-    // BACAKLAR
+    // LEGS
 
-    const leftLeg =
-        new THREE.Mesh(
-            new THREE.BoxGeometry(
-                .48,
-                1.15,
-                .5
-            ),
-            pants
-        );
+    const leftLeg=new THREE.Mesh(
+        new THREE.BoxGeometry(
+            .48,
+            1.15,
+            .5
+        ),
+        pants
+    );
 
-    const rightLeg =
-        leftLeg.clone();
-
+    const rightLeg=leftLeg.clone();
 
     leftLeg.position.set(
         -.32,
@@ -708,7 +748,6 @@ function createCharacter(){
         .55,
         0
     );
-
 
     character.add(leftLeg);
     character.add(rightLeg);
@@ -724,12 +763,12 @@ function createCharacter(){
     };
 
 
-    character.traverse(
-        object=>{
-            if(object.isMesh)
-                object.castShadow=true;
-        }
-    );
+    character.traverse(object=>{
+
+        if(object.isMesh)
+            object.castShadow=true;
+
+    });
 
 
     return character;
@@ -740,8 +779,7 @@ function createCharacter(){
 // PLAYER
 // =====================================================
 
-const player =
-    createCharacter();
+const player=createCharacter();
 
 player.position.set(
     0,
@@ -756,8 +794,7 @@ scene.add(player);
 // DUMMY
 // =====================================================
 
-const dummy =
-    createCharacter();
+const dummy=createCharacter();
 
 dummy.position.set(
     0,
@@ -773,7 +810,6 @@ scene.add(dummy);
 // =====================================================
 
 let playerHealth=100;
-
 let dummyHealth=100;
 
 let velocityY=0;
@@ -810,6 +846,10 @@ let dummyRagdoll=0;
 
 let dummyHitTimer=0;
 
+let deathEffectActive=false;
+
+let deathTimer=0;
+
 
 // =====================================================
 // COOLDOWNS
@@ -836,162 +876,114 @@ const cooldownLength={
 
 const keys={};
 
-
 window.addEventListener(
-    "keydown",
-    event=>{
+"keydown",
+event=>{
 
-        keys[
-            event.key.toLowerCase()
-        ]=true;
+    keys[event.key.toLowerCase()]=true;
 
 
-        // SHIFTLOCK
+    if(
+        event.key==="Shift" &&
+        !event.repeat
+    ){
 
-        if(
-            event.key==="Shift" &&
-            !event.repeat
-        ){
+        shiftLock=!shiftLock;
 
-            shiftLock=!shiftLock;
+        document.getElementById(
+            "lock"
+        ).textContent=
+            "SHIFTLOCK: "+
+            (shiftLock?"ON":"OFF");
 
+        if(shiftLock){
 
-            document.getElementById(
-                "lock"
-            ).textContent=
-                "SHIFTLOCK: "+
-                (shiftLock
-                    ?"ON"
-                    :"OFF");
+            renderer.domElement
+                .requestPointerLock();
 
+        }else{
 
-            if(shiftLock){
-
+            if(
+                document.pointerLockElement===
                 renderer.domElement
-                    .requestPointerLock();
+            ){
 
-            }else{
-
-                if(
-                    document.pointerLockElement
-                    ===renderer.domElement
-                ){
-
-                    document.exitPointerLock();
-                }
+                document.exitPointerLock();
             }
         }
-
-
-        // JUMP
-
-        if(
-            event.code==="Space" &&
-            grounded &&
-            !attacking
-        ){
-
-            velocityY=.32;
-
-            grounded=false;
-        }
-
-
-        // DASH
-
-        if(
-            event.key.toLowerCase()==="q"
-        ){
-
-            dash();
-        }
-
-
-        // BLOCK
-
-        if(
-            event.key.toLowerCase()==="f"
-        ){
-
-            blocking=true;
-        }
-
-
-        // AWAKEN
-
-        if(
-            event.key.toLowerCase()==="g"
-        ){
-
-            awaken();
-        }
-
-
-        // SKILLS
-
-        if(event.key==="1")
-            skill1();
-
-        if(event.key==="2")
-            skill2();
-
-        if(event.key==="3")
-            skill3();
-
-        if(event.key==="4")
-            skill4();
-
     }
-);
+
+
+    if(
+        event.code==="Space" &&
+        grounded &&
+        !attacking
+    ){
+
+        velocityY=.32;
+        grounded=false;
+    }
+
+
+    if(event.key.toLowerCase()==="q")
+        dash();
+
+
+    if(event.key.toLowerCase()==="f")
+        blocking=true;
+
+
+    if(event.key.toLowerCase()==="g")
+        awaken();
+
+
+    if(event.key==="1")
+        skill1();
+
+    if(event.key==="2")
+        skill2();
+
+    if(event.key==="3")
+        skill3();
+
+    if(event.key==="4")
+        skill4();
+
+});
 
 
 window.addEventListener(
-    "keyup",
-    event=>{
+"keyup",
+event=>{
 
-        keys[
-            event.key.toLowerCase()
-        ]=false;
+    keys[event.key.toLowerCase()]=false;
 
-
-        if(
-            event.key.toLowerCase()==="f"
-        ){
-
-            blocking=false;
-        }
-    }
-);
+    if(event.key.toLowerCase()==="f")
+        blocking=false;
+});
 
 
 // =====================================================
-// MOUSE KAMERA
+// CAMERA MOUSE
 // =====================================================
 
 window.addEventListener(
-    "mousemove",
-    event=>{
+"mousemove",
+event=>{
 
-        if(!shiftLock)
-            return;
+    if(!shiftLock)
+        return;
 
+    cameraYaw+=event.movementX*.003;
 
-        cameraYaw +=
-            event.movementX*.003;
+    cameraPitch+=event.movementY*.003;
 
-
-        cameraPitch +=
-            event.movementY*.003;
-
-
-        cameraPitch=
-            THREE.MathUtils.clamp(
-                cameraPitch,
-                -1,
-                .75
-            );
-    }
-);
+    cameraPitch=THREE.MathUtils.clamp(
+        cameraPitch,
+        -1,
+        .75
+    );
+});
 
 
 // =====================================================
@@ -999,17 +991,13 @@ window.addEventListener(
 // =====================================================
 
 window.addEventListener(
-    "mousedown",
-    event=>{
+"mousedown",
+event=>{
 
-        if(
-            event.button===0
-        ){
+    if(event.button===0)
+        m1();
 
-            m1();
-        }
-    }
-);
+});
 
 
 // =====================================================
@@ -1018,11 +1006,7 @@ window.addEventListener(
 
 function movement(){
 
-    // CTRL = KOŞMA
-
-    sprinting=
-        !!keys["control"];
-
+    sprinting=!!keys["control"];
 
     const speed=
         sprinting
@@ -1030,26 +1014,21 @@ function movement(){
         : .13;
 
 
-    // KAMERA BAKIŞ YÖNÜ
-
-    const forward=
-        new THREE.Vector3(
-            -Math.sin(cameraYaw),
-            0,
-            -Math.cos(cameraYaw)
-        );
+    const forward=new THREE.Vector3(
+        -Math.sin(cameraYaw),
+        0,
+        -Math.cos(cameraYaw)
+    );
 
 
-    const right=
-        new THREE.Vector3(
-            Math.cos(cameraYaw),
-            0,
-            -Math.sin(cameraYaw)
-        );
+    const right=new THREE.Vector3(
+        Math.cos(cameraYaw),
+        0,
+        -Math.sin(cameraYaw)
+    );
 
 
-    const move=
-        new THREE.Vector3();
+    const move=new THREE.Vector3();
 
 
     if(keys["w"])
@@ -1065,32 +1044,21 @@ function movement(){
         move.sub(right);
 
 
-    const moving=
-        move.length()>0;
+    const moving=move.length()>0;
 
-
-    // HAREKET
 
     if(moving){
 
         move.normalize();
 
-        move.multiplyScalar(
-            speed
-        );
+        move.multiplyScalar(speed);
 
-        player.position.add(
-            move
-        );
+        player.position.add(move);
 
-
-        // KARAKTERİN YÜZÜ
-        // HAREKET ETTİĞİ YÖNE BAKAR
 
         if(shiftLock){
 
-            player.rotation.y=
-                cameraYaw;
+            player.rotation.y=cameraYaw;
 
         }else{
 
@@ -1103,90 +1071,56 @@ function movement(){
     }
 
 
-    // YÜRÜME
-
     if(
         moving &&
         grounded &&
         !attacking
     ){
 
-        walkTime +=
+        walkTime+=
             sprinting
             ? .30
             : .19;
 
-
-        const p=
-            player.userData.parts;
-
+        const p=player.userData.parts;
 
         const amount=
             sprinting
             ? .75
             : .45;
 
-
         p.leftArm.rotation.x=
-            Math.sin(
-                walkTime
-            )*amount;
-
+            Math.sin(walkTime)*amount;
 
         p.rightArm.rotation.x=
-            -Math.sin(
-                walkTime
-            )*amount;
-
+            -Math.sin(walkTime)*amount;
 
         p.leftLeg.rotation.x=
-            -Math.sin(
-                walkTime
-            )*(sprinting?.6:.4);
-
+            -Math.sin(walkTime)*
+            (sprinting?.6:.4);
 
         p.rightLeg.rotation.x=
-            Math.sin(
-                walkTime
-            )*(sprinting?.6:.4);
+            Math.sin(walkTime)*
+            (sprinting?.6:.4);
 
+    }else if(!attacking){
 
-        player.position.y=
-            Math.abs(
-                Math.sin(
-                    walkTime*2
-                )
-            )*
-            (sprinting?.06:.035);
-
-    }
-    else if(!attacking){
-
-        const p=
-            player.userData.parts;
-
+        const p=player.userData.parts;
 
         p.leftArm.rotation.x*=.8;
-
         p.rightArm.rotation.x*=.8;
 
         p.leftLeg.rotation.x*=.8;
-
         p.rightLeg.rotation.x*=.8;
     }
 
 
-    // GRAVITY
-
     velocityY-=.014;
 
-    player.position.y+=
-        velocityY;
+    player.position.y+=velocityY;
 
 
-    if(
-        player.position.y<=0
-    ){
+    if(player.position.y<=0){
 
         player.position.y=0;
 
@@ -1195,8 +1129,6 @@ function movement(){
         grounded=true;
     }
 
-
-    // ARENA SINIRI
 
     player.position.x=
         THREE.MathUtils.clamp(
@@ -1215,13 +1147,13 @@ function movement(){
 
 
 // =====================================================
-// DUMMY HIT
+// HIT DUMMY
 // =====================================================
 
-function hitDummy(
-    damage,
-    knockback
-){
+function hitDummy(damage,knockback){
+
+    if(deathEffectActive)
+        return;
 
     if(
         player.position.distanceTo(
@@ -1233,21 +1165,14 @@ function hitDummy(
 
     dummyHealth-=damage;
 
-
     dummyHitTimer=16;
-
 
     gainAwakening(
         damage*.7
     );
 
+    showDamage(damage);
 
-    showDamage(
-        damage
-    );
-
-
-    // GERİ İTME
 
     const direction=
         new THREE.Vector3()
@@ -1256,13 +1181,10 @@ function hitDummy(
             player.position
         );
 
-
     direction.y=0;
 
 
-    if(
-        direction.length()===0
-    ){
+    if(direction.length()===0){
 
         direction.set(
             0,
@@ -1281,28 +1203,11 @@ function hitDummy(
         );
 
 
-    if(
-        dummyHealth<=0
-    ){
+    if(dummyHealth<=0){
 
-        dummyHealth=100;
+        dummyHealth=0;
 
-
-        showRespawn();
-
-
-        dummy.position.set(
-            0,
-            0,
-            -8
-        );
-
-
-        dummy.userData.velocity.set(
-            0,
-            0,
-            0
-        );
+        dramaticDeath();
     }
 }
 
@@ -1315,25 +1220,20 @@ function m1(){
 
     if(
         attacking ||
-        blocking
+        blocking ||
+        deathEffectActive
     )
         return;
 
 
-    const now=
-        performance.now();
+    const now=performance.now();
 
 
-    if(
-        now-lastM1>900
-    ){
-
+    if(now-lastM1>900)
         combo=0;
-    }
 
 
     combo++;
-
 
     if(combo>4)
         combo=1;
@@ -1344,9 +1244,7 @@ function m1(){
     attacking=true;
 
 
-    const p=
-        player.userData.parts;
-
+    const p=player.userData.parts;
 
     const arm=
         combo%2
@@ -1360,23 +1258,14 @@ function m1(){
 
 
     hitDummy(
-        combo===4
-        ?15
-        :7,
-        combo===4
-        ?3
-        :.65
+        combo===4?15:7,
+        combo===4?3:.65
     );
 
 
-    if(
-        combo===4
-    ){
+    if(combo===4){
 
-        ragdollDummy(
-            700
-        );
-
+        ragdollDummy(900);
 
         createShockwave(
             dummy.position,
@@ -1386,32 +1275,24 @@ function m1(){
 
 
     gainAwakening(
-        combo===4
-        ?12
-        :4
+        combo===4?12:4
     );
 
 
-    setTimeout(
-        ()=>{
+    setTimeout(()=>{
 
-            arm.rotation.x=0;
+        arm.rotation.x=0;
 
-            arm.position.z=0;
+        arm.position.z=0;
 
-        },
-        120
-    );
+    },120);
 
 
-    setTimeout(
-        ()=>{
+    setTimeout(()=>{
 
-            attacking=false;
+        attacking=false;
 
-        },
-        210
-    );
+    },210);
 }
 
 
@@ -1424,7 +1305,8 @@ function skillReady(n){
     return(
         cooldowns[n]<=0 &&
         !attacking &&
-        !blocking
+        !blocking &&
+        !deathEffectActive
     );
 }
 
@@ -1435,22 +1317,16 @@ function skillReady(n){
 
 function skill1(){
 
-    if(
-        !skillReady(1)
-    )
+    if(!skillReady(1))
         return;
 
-
-    cooldowns[1]=
-        cooldownLength[1];
-
+    cooldowns[1]=cooldownLength[1];
 
     attacking=true;
 
 
     const arm=
-        player.userData.parts
-        .rightArm;
+        player.userData.parts.rightArm;
 
 
     arm.rotation.x=-2.3;
@@ -1458,33 +1334,35 @@ function skill1(){
     arm.position.z=-.7;
 
 
-    setTimeout(
-        ()=>{
+    setTimeout(()=>{
+
+        if(selectedCharacter==="Garou"){
 
             hitDummy(
-                awakened
-                ?25
-                :18,
-                2
+                awakened?30:20,
+                2.2
             );
 
-        },
-        130
-    );
+        }else{
+
+            hitDummy(
+                awakened?25:18,
+                2
+            );
+        }
+
+    },130);
 
 
-    setTimeout(
-        ()=>{
+    setTimeout(()=>{
 
-            arm.rotation.x=0;
+        arm.rotation.x=0;
 
-            arm.position.z=0;
+        arm.position.z=0;
 
-            attacking=false;
+        attacking=false;
 
-        },
-        400
-    );
+    },400);
 }
 
 
@@ -1494,137 +1372,111 @@ function skill1(){
 
 function skill2(){
 
-    if(
-        !skillReady(2)
-    )
+    if(!skillReady(2))
         return;
 
 
-    cooldowns[2]=
-        cooldownLength[2];
-
+    cooldowns[2]=cooldownLength[2];
 
     attacking=true;
 
 
     const arm=
-        player.userData.parts
-        .rightArm;
+        player.userData.parts.rightArm;
 
 
-    for(
-        let i=0;
-        i<10;
-        i++
-    ){
+    for(let i=0;i<10;i++){
 
-        setTimeout(
-            ()=>{
+        setTimeout(()=>{
 
-                arm.rotation.x=
-                    i%2
-                    ?1.4
-                    :-1.4;
+            arm.rotation.x=
+                i%2
+                ?1.4
+                :-1.4;
 
 
-                hitDummy(
-                    awakened
-                    ?5
-                    :3,
-                    .18
-                );
+            hitDummy(
+                selectedCharacter==="Garou"
+                ?(awakened?7:4)
+                :(awakened?5:3),
+                .18
+            );
 
-            },
-            i*85
-        );
+        },i*85);
     }
 
 
-    setTimeout(
-        ()=>{
+    setTimeout(()=>{
 
-            arm.rotation.x=0;
+        arm.rotation.x=0;
 
-            attacking=false;
+        attacking=false;
 
-        },
-        1000
-    );
+    },1000);
 }
 
 
 // =====================================================
-// SKILL 3 UPPERCUT
+// SKILL 3
 // =====================================================
 
 function skill3(){
 
-    if(
-        !skillReady(3)
-    )
+    if(!skillReady(3))
         return;
 
 
-    cooldowns[3]=
-        cooldownLength[3];
-
+    cooldowns[3]=cooldownLength[3];
 
     attacking=true;
 
 
     const arm=
-        player.userData.parts
-        .rightArm;
+        player.userData.parts.rightArm;
 
 
     arm.rotation.x=-2.7;
 
 
-    setTimeout(
-        ()=>{
+    setTimeout(()=>{
 
-            hitDummy(
-                awakened
-                ?28
-                :20,
-                3
-            );
-
-
-            if(
-                player.position.distanceTo(
-                    dummy.position
-                )<3.5
-            ){
-
-                dummy.position.y+=2.5;
-
-                dummy.userData.velocity.y=
-                    .25;
-
-                dummyRagdoll=700;
-            }
-
-        },
-        150
-    );
+        hitDummy(
+            selectedCharacter==="Garou"
+            ?(awakened?35:25)
+            :(awakened?28:20),
+            3
+        );
 
 
-    setTimeout(
-        ()=>{
+        if(
+            player.position.distanceTo(
+                dummy.position
+            )<3.5 &&
+            !deathEffectActive
+        ){
 
-            arm.rotation.x=0;
+            dummy.position.y+=2.5;
 
-            attacking=false;
+            dummy.userData.velocity.y=.25;
 
-        },
-        500
-    );
+            dummyRagdoll=700;
+        }
+
+    },150);
+
+
+    setTimeout(()=>{
+
+        arm.rotation.x=0;
+
+        attacking=false;
+
+    },500);
 }
 
 
 // =====================================================
-// SKILL 4 DOWNSLAM
+// SKILL 4
 // =====================================================
 
 function skill4(){
@@ -1636,55 +1488,52 @@ function skill4(){
         return;
 
 
-    cooldowns[4]=
-        cooldownLength[4];
-
+    cooldowns[4]=cooldownLength[4];
 
     attacking=true;
-
 
     velocityY=-.5;
 
 
-    setTimeout(
-        ()=>{
+    setTimeout(()=>{
 
-            if(
-                player.position.y<=.3
-            ){
+        if(
+            player.position.y<=.3
+        ){
 
-                hitDummy(
-                    awakened
-                    ?30
-                    :22,
-                    2.5
-                );
-
-
-                createShockwave(
-                    player.position,
-                    2
-                );
+            hitDummy(
+                selectedCharacter==="Garou"
+                ?(awakened?42:32)
+                :(awakened?30:22),
+                2.5
+            );
 
 
-                ragdollDummy(
-                    800
-                );
-            }
-
-        },
-        500
-    );
+            createShockwave(
+                player.position,
+                selectedCharacter==="Garou"
+                ?3
+                :2
+            );
 
 
-    setTimeout(
-        ()=>{
+            createDeathCrack(
+                player.position,
+                2.5
+            );
 
-            attacking=false;
 
-        },
-        750
-    );
+            ragdollDummy(800);
+        }
+
+    },500);
+
+
+    setTimeout(()=>{
+
+        attacking=false;
+
+    },750);
 }
 
 
@@ -1694,9 +1543,7 @@ function skill4(){
 
 function dash(){
 
-    if(
-        !dashReady
-    )
+    if(!dashReady || deathEffectActive)
         return;
 
 
@@ -1737,27 +1584,19 @@ function dash(){
 
     player.position.add(
         dir.multiplyScalar(
-            sprinting
-            ?5
-            :4
+            sprinting?5:4
         )
     );
 
 
-    createDashEffect(
-        dir
-    );
-
+    createDashEffect(dir);
 
     cameraShake=.15;
 
 
-    setTimeout(
-        ()=>{
-            dashReady=true;
-        },
-        650
-    );
+    setTimeout(()=>{
+        dashReady=true;
+    },650);
 }
 
 
@@ -1765,68 +1604,49 @@ function dash(){
 // DASH EFFECT
 // =====================================================
 
-function createDashEffect(
-    direction
-){
+function createDashEffect(direction){
 
-    for(
-        let i=0;
-        i<6;
-        i++
-    ){
+    for(let i=0;i<6;i++){
 
-        const ghost=
-            player.clone();
-
+        const ghost=player.clone();
 
         ghost.position.copy(
             player.position
         );
 
-
         ghost.position.sub(
             direction.clone()
-            .multiplyScalar(
-                i*.45
-            )
+            .multiplyScalar(i*.45)
         );
-
 
         ghost.scale.setScalar(
             1-i*.07
         );
 
 
-        ghost.traverse(
-            object=>{
+        ghost.traverse(object=>{
 
-                if(
-                    object.isMesh
-                ){
+            if(object.isMesh){
 
-                    object.material=
-                        object.material.clone();
+                object.material=
+                    object.material.clone();
 
-                    object.material.transparent=true;
+                object.material.transparent=true;
 
-                    object.material.opacity=
-                        .30-i*.04;
-                }
+                object.material.opacity=
+                    .30-i*.04;
             }
-        );
+        });
 
 
         scene.add(ghost);
 
 
-        setTimeout(
-            ()=>{
-                scene.remove(
-                    ghost
-                );
-            },
-            180+i*25
-        );
+        setTimeout(()=>{
+
+            scene.remove(ghost);
+
+        },180+i*25);
     }
 }
 
@@ -1835,32 +1655,100 @@ function createDashEffect(
 // RAGDOLL
 // =====================================================
 
-function ragdollDummy(
-    ms
-){
+function ragdollDummy(ms){
 
     dummyRagdoll=ms;
 
+    if(!dummy.userData.velocity)
+        dummy.userData.velocity=
+            new THREE.Vector3();
 
-    dummy.userData.velocity.y=
-        .18;
+
+    dummy.userData.velocity.y=.18;
 
 
-    const p=
-        dummy.userData.parts;
+    const p=dummy.userData.parts;
 
 
     p.torso.rotation.z=.5;
-
     p.head.rotation.z=-.35;
 
     p.leftArm.rotation.z=-1;
-
     p.rightArm.rotation.z=1;
 
     p.leftLeg.rotation.z=-.5;
-
     p.rightLeg.rotation.z=.5;
+}
+
+
+// =====================================================
+// DRAMATIC DEATH
+// =====================================================
+
+function dramaticDeath(){
+
+    if(deathEffectActive)
+        return;
+
+
+    deathEffectActive=true;
+
+    deathTimer=1.8;
+
+    dummyRagdoll=1800;
+
+
+    if(!dummy.userData.velocity)
+        dummy.userData.velocity=
+            new THREE.Vector3();
+
+
+    const direction=
+        new THREE.Vector3()
+        .subVectors(
+            dummy.position,
+            player.position
+        )
+        .normalize();
+
+
+    dummy.userData.velocity.copy(
+        direction.multiplyScalar(1.2)
+    );
+
+    dummy.userData.velocity.y=.35;
+
+
+    const p=dummy.userData.parts;
+
+
+    p.torso.rotation.z=.8;
+
+    p.head.rotation.z=-.6;
+
+    p.leftArm.rotation.z=-1.5;
+    p.rightArm.rotation.z=1.5;
+
+    p.leftLeg.rotation.z=-.8;
+    p.rightLeg.rotation.z=.8;
+
+
+    createShockwave(
+        dummy.position,
+        2.5
+    );
+
+
+    cameraShake=.35;
+
+
+    showRespawn();
+
+
+    createDeathCrack(
+        dummy.position,
+        3
+    );
 }
 
 
@@ -1870,36 +1758,66 @@ function ragdollDummy(
 
 function updateDummy(){
 
-    if(
-        !dummy.userData.velocity
-    ){
+    if(!dummy.userData.velocity){
 
         dummy.userData.velocity=
             new THREE.Vector3();
     }
 
 
-    dummy.position.add(
+    if(!deathEffectActive){
+
+        dummy.position.add(
+            dummy.userData.velocity
+        );
+
         dummy.userData.velocity
-    );
+            .multiplyScalar(.91);
+
+    }else{
+
+        dummy.position.add(
+            dummy.userData.velocity
+        );
+
+        dummy.userData.velocity
+            .multiplyScalar(.96);
+
+        deathTimer-=.016;
 
 
-    dummy.userData.velocity
-        .multiplyScalar(.91);
+        if(
+            dummy.position.y<=0 &&
+            dummy.userData.velocity.y<0
+        ){
 
+            dummy.position.y=0;
 
-    if(
-        dummy.position.y>0
-    ){
+            dummy.userData.velocity.y=0;
 
-        dummy.userData.velocity.y
-            -=.014;
+            createDeathCrack(
+                dummy.position,
+                1.8
+            );
+
+            createShockwave(
+                dummy.position,
+                1.7
+            );
+
+            cameraShake=.25;
+        }
     }
 
 
-    if(
-        dummy.position.y<0
-    ){
+    if(dummy.position.y>0){
+
+        dummy.userData.velocity.y-=.014;
+
+    }
+
+
+    if(dummy.position.y<0){
 
         dummy.position.y=0;
 
@@ -1907,13 +1825,10 @@ function updateDummy(){
     }
 
 
-    const p=
-        dummy.userData.parts;
+    const p=dummy.userData.parts;
 
 
-    if(
-        dummyHitTimer>0
-    ){
+    if(dummyHitTimer>0){
 
         dummyHitTimer--;
 
@@ -1921,9 +1836,7 @@ function updateDummy(){
 
         p.head.rotation.x=-.18;
 
-    }else if(
-        dummyRagdoll<=0
-    ){
+    }else if(dummyRagdoll<=0){
 
         p.torso.rotation.x*=.8;
 
@@ -1931,9 +1844,7 @@ function updateDummy(){
     }
 
 
-    if(
-        dummyRagdoll>0
-    ){
+    if(dummyRagdoll>0){
 
         dummyRagdoll-=16;
 
@@ -1942,12 +1853,51 @@ function updateDummy(){
         dummy.rotation.z*=.82;
 
         p.leftArm.rotation.z*=.82;
-
         p.rightArm.rotation.z*=.82;
 
         p.leftLeg.rotation.z*=.82;
-
         p.rightLeg.rotation.z*=.82;
+    }
+
+
+    if(
+        deathEffectActive &&
+        deathTimer<=0
+    ){
+
+        deathEffectActive=false;
+
+        dummy.position.set(
+            0,
+            0,
+            -8
+        );
+
+        dummy.rotation.set(
+            0,
+            0,
+            0
+        );
+
+        dummy.userData.velocity.set(
+            0,
+            0,
+            0
+        );
+
+
+        p.torso.rotation.set(0,0,0);
+        p.head.rotation.set(0,0,0);
+
+        p.leftArm.rotation.set(0,0,0);
+        p.rightArm.rotation.set(0,0,0);
+
+        p.leftLeg.rotation.set(0,0,0);
+        p.rightLeg.rotation.set(0,0,0);
+
+        dummyRagdoll=0;
+
+        dummyHealth=100;
     }
 }
 
@@ -1958,15 +1908,11 @@ function updateDummy(){
 
 function updateBlock(){
 
-    if(
-        !blocking
-    )
+    if(!blocking)
         return;
 
 
-    const p=
-        player.userData.parts;
-
+    const p=player.userData.parts;
 
     p.leftArm.rotation.x=-.8;
 
@@ -1978,36 +1924,28 @@ function updateBlock(){
 // SHOCKWAVE
 // =====================================================
 
-function createShockwave(
-    position,
-    size
-){
+function createShockwave(position,size){
 
-    const ring=
-        new THREE.Mesh(
-            new THREE.RingGeometry(
-                .2,
-                .8,
-                40
-            ),
-            new THREE.MeshBasicMaterial({
-                color:0xffffff,
-                transparent:true,
-                opacity:1,
-                side:THREE.DoubleSide
-            })
-        );
-
-
-    ring.position.copy(
-        position
+    const ring=new THREE.Mesh(
+        new THREE.RingGeometry(
+            .2,
+            .8,
+            40
+        ),
+        new THREE.MeshBasicMaterial({
+            color:0xffffff,
+            transparent:true,
+            opacity:1,
+            side:THREE.DoubleSide
+        })
     );
+
+
+    ring.position.copy(position);
 
     ring.position.y=.04;
 
-    ring.rotation.x=
-        -Math.PI/2;
-
+    ring.rotation.x=-Math.PI/2;
 
     scene.add(ring);
 
@@ -2015,38 +1953,145 @@ function createShockwave(
     let scale=size;
 
 
-    const timer=
-        setInterval(
-            ()=>{
+    const timer=setInterval(()=>{
 
-                scale+=.22;
+        scale+=.22;
 
-                ring.scale.set(
-                    scale,
-                    scale,
-                    scale
-                );
-
-
-                ring.material.opacity-=.07;
-
-
-                if(
-                    ring.material.opacity<=0
-                ){
-
-                    clearInterval(
-                        timer
-                    );
-
-                    scene.remove(
-                        ring
-                    );
-                }
-
-            },
-            30
+        ring.scale.set(
+            scale,
+            scale,
+            scale
         );
+
+
+        ring.material.opacity-=.07;
+
+
+        if(ring.material.opacity<=0){
+
+            clearInterval(timer);
+
+            scene.remove(ring);
+        }
+
+    },30);
+}
+
+
+// =====================================================
+// GROUND CRACK
+// =====================================================
+
+function createDeathCrack(position,size=2){
+
+    const group=new THREE.Group();
+
+    group.position.copy(position);
+
+    group.position.y=.045;
+
+
+    const center=new THREE.Mesh(
+        new THREE.CircleGeometry(
+            .18,
+            12
+        ),
+        new THREE.MeshBasicMaterial({
+            color:0x202020,
+            transparent:true
+        })
+    );
+
+
+    center.rotation.x=-Math.PI/2;
+
+    group.add(center);
+
+
+    for(let i=0;i<14;i++){
+
+        const length=
+            .7+
+            Math.random()*1.4;
+
+        const crack=new THREE.Mesh(
+            new THREE.BoxGeometry(
+                .035+
+                Math.random()*.04,
+                .025,
+                length
+            ),
+            new THREE.MeshBasicMaterial({
+                color:0x191919,
+                transparent:true
+            })
+        );
+
+
+        const angle=
+            i/14*Math.PI*2+
+            (Math.random()-.5)*.35;
+
+
+        crack.rotation.y=angle;
+
+
+        crack.position.x=
+            Math.sin(angle)*
+            length*.35;
+
+        crack.position.z=
+            Math.cos(angle)*
+            length*.35;
+
+
+        group.add(crack);
+    }
+
+
+    scene.add(group);
+
+
+    let scale=.25;
+
+    let opacity=1;
+
+
+    const timer=setInterval(()=>{
+
+        scale+=.08*size/2;
+
+        group.scale.set(
+            scale,
+            scale,
+            scale
+        );
+
+
+        opacity-=.035;
+
+
+        group.traverse(object=>{
+
+            if(object.material){
+
+                object.material.opacity=
+                    opacity;
+
+                object.material.transparent=
+                    true;
+            }
+        });
+
+
+        if(opacity<=0){
+
+            clearInterval(timer);
+
+            scene.remove(group);
+        }
+
+    },30);
 }
 
 
@@ -2054,13 +2099,9 @@ function createShockwave(
 // AWAKENING
 // =====================================================
 
-function gainAwakening(
-    amount
-){
+function gainAwakening(amount){
 
-    if(
-        awakened
-    )
+    if(awakened)
         return;
 
 
@@ -2087,7 +2128,9 @@ function awaken(){
     document.getElementById(
         "status"
     ).textContent=
-        "AWAKENED BACON";
+        selectedCharacter==="Garou"
+        ? "AWAKENED GAROU"
+        : "AWAKENED BACON";
 
 
     player.scale.set(
@@ -2103,42 +2146,45 @@ function awaken(){
     );
 
 
+    createDeathCrack(
+        player.position,
+        2
+    );
+
+
     cameraShake=.4;
 
 
-    setTimeout(
-        ()=>{
+    setTimeout(()=>{
 
-            awakened=false;
+        awakened=false;
 
-            awakening=0;
-
-
-            player.scale.set(
-                1,
-                1,
-                1
-            );
+        awakening=0;
 
 
-            document.getElementById(
-                "status"
-            ).textContent=
-                "Bacon Fighter";
+        player.scale.set(
+            1,
+            1,
+            1
+        );
 
-        },
-        15000
-    );
+
+        document.getElementById(
+            "status"
+        ).textContent=
+            selectedCharacter==="Garou"
+            ? "Garou — Hero Hunter"
+            : "Bacon Fighter";
+
+    },15000);
 }
 
 
 // =====================================================
-// DAMAGE
+// DAMAGE UI
 // =====================================================
 
-function showDamage(
-    amount
-){
+function showDamage(amount){
 
     const element=
         document.getElementById(
@@ -2153,17 +2199,16 @@ function showDamage(
     element.style.opacity=1;
 
 
-    setTimeout(
-        ()=>{
-            element.style.opacity=0;
-        },
-        180
-    );
+    setTimeout(()=>{
+
+        element.style.opacity=0;
+
+    },180);
 }
 
 
 // =====================================================
-// RESPAWN
+// RESPAWN UI
 // =====================================================
 
 function showRespawn(){
@@ -2174,15 +2219,18 @@ function showRespawn(){
         );
 
 
+    element.textContent=
+        "DUMMY DEFEATED";
+
+
     element.style.opacity=1;
 
 
-    setTimeout(
-        ()=>{
-            element.style.opacity=0;
-        },
-        600
-    );
+    setTimeout(()=>{
+
+        element.style.opacity=0;
+
+    },700);
 }
 
 
@@ -2190,28 +2238,18 @@ function showRespawn(){
 // COOLDOWNS
 // =====================================================
 
-let lastTime=
-    performance.now();
+let lastTime=performance.now();
 
 
-function updateCooldowns(
-    dt
-){
+function updateCooldowns(dt){
 
-    for(
-        const n of [1,2,3,4]
-    ){
+    for(const n of [1,2,3,4]){
 
-        if(
-            cooldowns[n]>0
-        ){
+        if(cooldowns[n]>0){
 
             cooldowns[n]-=dt;
 
-
-            if(
-                cooldowns[n]<0
-            )
+            if(cooldowns[n]<0)
                 cooldowns[n]=0;
         }
 
@@ -2222,15 +2260,12 @@ function updateCooldowns(
             );
 
 
-        if(
-            cooldowns[n]>0
-        ){
+        if(cooldowns[n]>0){
 
             element.style.opacity=1;
 
             element.textContent=
-                cooldowns[n]
-                .toFixed(1);
+                cooldowns[n].toFixed(1);
 
         }else{
 
@@ -2255,9 +2290,7 @@ function updateUI(){
     document.getElementById(
         "healthText"
     ).textContent=
-        Math.round(
-            playerHealth
-        )+
+        Math.round(playerHealth)+
         " / 100";
 
 
@@ -2269,7 +2302,7 @@ function updateUI(){
 
 
 // =====================================================
-// KAMERA
+// CAMERA
 // =====================================================
 
 function updateCamera(){
@@ -2278,27 +2311,27 @@ function updateCamera(){
 
 
     const horizontal=
-        Math.cos(cameraPitch)
-        *distance;
+        Math.cos(cameraPitch)*
+        distance;
 
 
     camera.position.x=
         player.position.x+
-        Math.sin(cameraYaw)
-        *horizontal;
+        Math.sin(cameraYaw)*
+        horizontal;
 
 
     camera.position.z=
         player.position.z+
-        Math.cos(cameraYaw)
-        *horizontal;
+        Math.cos(cameraYaw)*
+        horizontal;
 
 
     camera.position.y=
         player.position.y+
         3+
-        Math.sin(cameraPitch)
-        *4;
+        Math.sin(cameraPitch)*
+        4;
 
 
     camera.lookAt(
@@ -2308,17 +2341,15 @@ function updateCamera(){
     );
 
 
-    if(
-        cameraShake>0
-    ){
+    if(cameraShake>0){
 
         camera.position.x+=
-            (Math.random()-.5)
-            *cameraShake;
+            (Math.random()-.5)*
+            cameraShake;
 
         camera.position.y+=
-            (Math.random()-.5)
-            *cameraShake;
+            (Math.random()-.5)*
+            cameraShake;
 
         cameraShake*=.88;
     }
@@ -2375,22 +2406,19 @@ animate();
 // =====================================================
 
 window.addEventListener(
-    "resize",
-    ()=>{
+"resize",
+()=>{
 
-        camera.aspect=
-            innerWidth/innerHeight;
+    camera.aspect=
+        innerWidth/innerHeight;
 
+    camera.updateProjectionMatrix();
 
-        camera.updateProjectionMatrix();
-
-
-        renderer.setSize(
-            innerWidth,
-            innerHeight
-        );
-    }
-);
+    renderer.setSize(
+        innerWidth,
+        innerHeight
+    );
+});
 
 </script>
 
