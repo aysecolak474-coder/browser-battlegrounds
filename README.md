@@ -156,3 +156,14 @@ More updates are planned as development continues.
 **Browser Battlegrounds — v0.1 Demo**
 
 🥓 **The fight starts in the browser.**
+## 🌐 How to Play in Your Browser
+
+You can play Browser Battlegrounds directly in your web browser using GitHub Pages.
+
+1. Open the **Settings** tab of this repository.
+2. Select **Pages** from the left sidebar.
+3. Find the **“Your site is live at”** section.
+4. Click the link shown there.
+5. The game will open directly in your browser. 🎮
+
+> ⚠️ This is a single-player demo. Multiplayer is not currently available.
